@@ -28,7 +28,7 @@ Engine-Team
 
 ## 開発状況
 
-開発準備中。実装は未開始です。
+最小版の Aeris Editor を実装中です。Hierarchy / Scene / Inspector / Project / Package Manager を備え、GameEngine のシーンに Cube を追加し、Transform 編集と JSON 保存・再読込ができます。シーンプレビューは初回起動から ATMERA の基本 SDK を使用し、D3D11 / D3D12 を切り替えられます。ビルド時に RenderingLibrary の検証済み基本 SDK を取り込み、Bloom などの追加機能だけをプロジェクト単位で取得します。Visual Studio 2022 と .NET 9 で `src/Aeris.Editor/Aeris.Editor.csproj` を開けます。統合ソリューションは EngineWorkspace 側です。
 
 ## ライセンス
 
