@@ -17,6 +17,7 @@ internal sealed class AtmeraViewport : HwndHost
     private RenderSession? session;
     private Scene scene = new();
     private string backend = "D3D11";
+    private double focusX, focusY, focusZ;
     public string DeviceInfo => session?.DeviceInfo ?? "ATMERA";
     public event Action<string>? Failed;
 
@@ -58,6 +59,12 @@ internal sealed class AtmeraViewport : HwndHost
         if (window != 0) StartSession();
     }
 
+    public void FocusOn(SceneObject value)
+    {
+        focusX = value.X; focusY = value.Y; focusZ = value.Z;
+        if (window != 0) StartSession();
+    }
+
     public void SetBackend(string value)
     {
         if (value is not ("D3D11" or "D3D12")) throw new ArgumentOutOfRangeException(nameof(value));
@@ -77,7 +84,7 @@ internal sealed class AtmeraViewport : HwndHost
         {
             var dll = Path.Combine(AppContext.BaseDirectory, $"ATMERA.{backend}.dll");
             session = new RenderSession(dll, window, (uint)WidthPixels, (uint)HeightPixels,
-                CubeShader.Build(scene));
+                CubeShader.Build(scene, focusX, focusY, focusZ));
         }
         catch (Exception error) { Failed?.Invoke(error.Message); }
     }
@@ -211,17 +218,17 @@ internal sealed class RenderSession : IDisposable
 
 internal static class CubeShader
 {
-    public static string Build(Scene scene)
+    public static string Build(Scene scene, double focusX = 0, double focusY = 0, double focusZ = 0)
     {
+        static string N(double value) => value.ToString("0.0######", CultureInfo.InvariantCulture);
         var boxes = new StringBuilder();
         foreach (var obj in scene.Objects.Take(32))
         {
             if (obj.Primitive != PrimitiveKind.Cube) continue;
-            static string N(double value) => value.ToString("0.0######", CultureInfo.InvariantCulture);
             boxes.Append("hitBox(origin, direction, float3(").Append(N(obj.X)).Append(",")
                 .Append(N(obj.Y)).Append(",").Append(N(obj.Z)).Append("), nearest, face);\n");
         }
-        return """
+        return ("""
             struct VOut { float4 position : SV_Position; float2 uv : TEXCOORD0; };
             VOut VSMain(uint id : SV_VertexID) {
                 float2 p[3] = { float2(-1,-1), float2(-1,3), float2(3,-1) };
@@ -242,8 +249,9 @@ internal static class CubeShader
                     : delta.y < delta.z ? float3(0,sign(local.y),0) : float3(0,0,sign(local.z));
             }
             float4 PSMain(VOut input) : SV_Target {
-                float3 camera = float3(3,2.4,-4);
-                float3 direction = normalize(-camera);
+                float3 target = FOCUS;
+                float3 camera = target + float3(3,2.4,-4);
+                float3 direction = normalize(target-camera);
                 float3 right = normalize(cross(float3(0,1,0),direction));
                 float3 up = cross(direction,right);
                 float3 origin = camera + (input.uv.x-0.5)*right*4 + (0.5-input.uv.y)*up*4;
@@ -253,7 +261,7 @@ internal static class CubeShader
                 float light = 0.50 + 0.35 * saturate(dot(face,normalize(float3(0.5,0.9,-0.6))));
                 return float4(float3(0.33,0.68,0.89)*light,1);
             }
-            """;
+            """).Replace("FOCUS", $"float3({N(focusX)},{N(focusY)},{N(focusZ)})");
     }
 }
 
