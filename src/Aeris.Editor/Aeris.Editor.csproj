@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup>
+    <EngineRoot Condition="Exists('$(MSBuildProjectDirectory)/../../../Runtime/GameEngine/src/Aeris.Engine/Aeris.Engine.csproj')">$(MSBuildProjectDirectory)/../../../Runtime/GameEngine</EngineRoot>
+    <EngineRoot Condition="'$(EngineRoot)' == ''">$(MSBuildProjectDirectory)/../../../GameEngine</EngineRoot>
+    <HubRoot Condition="Exists('$(MSBuildProjectDirectory)/../../../Hub/src/Aeris.Packages/Aeris.Packages.csproj')">$(MSBuildProjectDirectory)/../../../Hub</HubRoot>
+    <HubRoot Condition="'$(HubRoot)' == ''">$(MSBuildProjectDirectory)/../../../EngineHub</HubRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(EngineRoot)/src/Aeris.Engine/Aeris.Engine.csproj" />
+    <ProjectReference Include="$(HubRoot)/src/Aeris.Packages/Aeris.Packages.csproj" />
+  </ItemGroup>
+  <Target Name="PrepareAtmera" AfterTargets="Build">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/../../Tools/PrepareAtmera.ps1&quot; -OutputFile &quot;$(TargetPath)&quot;" />
+  </Target>
+</Project>
