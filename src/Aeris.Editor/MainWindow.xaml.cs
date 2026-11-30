@@ -27,15 +27,19 @@ public partial class MainWindow : Window
 
     private void OpenProject(string path)
     {
-        projectRoot = Path.GetFullPath(path);
-        Directory.CreateDirectory(projectRoot);
-        try { scene = File.Exists(ScenePath) ? Scene.Load(ScenePath) : new Scene(); }
+        var newRoot = Path.GetFullPath(path);
+        Directory.CreateDirectory(newRoot);
+        var newScenePath = Path.Combine(newRoot, "Scenes", "Main.scene.json");
+        Scene newScene;
+        try { newScene = File.Exists(newScenePath) ? Scene.Load(newScenePath) : new Scene(); }
         catch (Exception error)
         {
             MessageBox.Show(this, error.Message, "Scene could not be opened", MessageBoxButton.OK,
                 MessageBoxImage.Error);
             return;
         }
+        projectRoot = newRoot;
+        scene = newScene;
         ProjectLabel.Text = projectRoot;
         ScenePathLabel.Text = ScenePath;
         RefreshScene();
