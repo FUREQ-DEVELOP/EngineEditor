@@ -38,8 +38,5 @@
     <Style TargetType="TabItem">
       <Setter Property="Foreground" Value="#1C2730"/>
     </Style>
-    <Style TargetType="TextBlock">
-      <Setter Property="Foreground" Value="{StaticResource Text}"/>
-    </Style>
   </Application.Resources>
 </Application>
