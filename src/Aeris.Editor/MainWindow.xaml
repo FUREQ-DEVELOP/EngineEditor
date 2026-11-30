@@ -59,7 +59,7 @@
                 BorderThickness="0,0,1,0">
           <TabControl Background="{StaticResource Panel}" Foreground="{StaticResource Text}">
             <TabItem Header="Project">
-              <StackPanel Margin="12">
+              <StackPanel Margin="12"><StackPanel.Resources><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Text}"/></Style></StackPanel.Resources>
                 <TextBlock Text="SCENE FILE" Foreground="{StaticResource Muted}" FontSize="11"/>
                 <TextBlock x:Name="ScenePathLabel" Margin="0,6,0,0" TextWrapping="Wrap"/>
                 <TextBlock Text="ATMERA base rendering is included. Optional packages are installed per project."
@@ -68,7 +68,7 @@
             </TabItem>
             <TabItem Header="Package Manager">
               <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="12">
+                <StackPanel Margin="12"><StackPanel.Resources><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Text}"/></Style></StackPanel.Resources>
                   <TextBlock Text="ATMERA extensions" FontWeight="SemiBold" Margin="0,0,0,8"/>
                   <StackPanel Orientation="Horizontal">
                     <Button Content="Install Bloom 0.1.0" Click="InstallBloom_Click"/>
